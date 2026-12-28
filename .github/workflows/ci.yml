@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 20 * * 0"   # weekly, so new advisories show up without a push
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest   # the MEITE and Dragy tools need Windows packages
+    timeout-minutes: 15
+    env:
+      PYTHONIOENCODING: utf-8
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install requirements
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+      - name: Tools compile
+        run: python -m compileall -q tools
+      - name: Read a calibration and a log
+        run: |
+          python tools/mecal.py diff calibrations/mx5_nb_me442_v27.mecal calibrations/mx5_nb_me442_v28.mecal
+          python tools/logtools.py summary logs/2026-11-25_1917_meite-pc_v27-warmup-idle.csv
+      # Ignored: Pillow ImageMath crash, no fixed release as of 2026-12-28 and
+      # not used by our tools. Remove the ignore once a fix is out.
+      - name: Vulnerability scan
+        if: ${{ !cancelled() }}
+        run: |
+          python -m pip install pipx
+          python -m pipx run --spec pip-audit==2.10.1 pip-audit -r requirements.txt --no-deps --disable-pip --ignore-vuln GHSA-rr9w-vmjp-9cg9
