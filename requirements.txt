@@ -1,7 +1,36 @@
-pandas
-numpy
-scipy
-reportlab
-matplotlib
-pywinauto; sys_platform == "win32"
-bleak
+# Exact versions so GitHub's Dependabot alerts can match them to known vulnerabilities.
+# To update: upgrade in .venv, run the tools, then change the version here.
+
+# Used directly by tools/
+pandas==3.0.6
+numpy==2.5.4
+scipy==1.18.1
+reportlab==5.0.1
+matplotlib==3.11.2
+pywinauto==0.6.9; sys_platform == "win32"
+pywin32==312; sys_platform == "win32"
+bleak==3.0.2
+
+# Pulled in by the packages above
+charset-normalizer==3.5.2
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.67.0
+kiwisolver==1.5.1
+packaging==26.3
+pillow==13.0.0
+pyparsing==3.3.3
+python-dateutil==2.9.0.post0
+six==1.17.0
+comtypes==1.4.17; sys_platform == "win32"
+typing_extensions==4.16.0; sys_platform == "win32"
+tzdata==2026.5; sys_platform == "win32"
+winrt-runtime==3.2.1; sys_platform == "win32"
+winrt-Windows.Devices.Bluetooth==3.2.1; sys_platform == "win32"
+winrt-Windows.Devices.Bluetooth.Advertisement==3.2.1; sys_platform == "win32"
+winrt-Windows.Devices.Bluetooth.GenericAttributeProfile==3.2.1; sys_platform == "win32"
+winrt-Windows.Devices.Enumeration==3.2.1; sys_platform == "win32"
+winrt-Windows.Devices.Radios==3.2.1; sys_platform == "win32"
+winrt-Windows.Foundation==3.2.1; sys_platform == "win32"
+winrt-Windows.Foundation.Collections==3.2.1; sys_platform == "win32"
+winrt-Windows.Storage.Streams==3.2.1; sys_platform == "win32"
