@@ -1,6 +1,6 @@
 # MX-5 NB turbo tune — worklog
 
-Last updated 2026-12-28.
+Last updated 2026-12-29.
 
 ## Where things stand (handover)
 
@@ -12,7 +12,7 @@ Start here in a new session, then read `CLAUDE.md` for the rules. Detail for eve
   - **v25 + live idle edits (2026-11-23: warm Idle OL Duty 28%, add-only spark scatter; Exit Idle Duty back at 25; saved by Chris as a desktop .mecal)**.
   - **v27 burned 2026-11-25** (hot idle on target: 1,209 rpm, AFR 14.70, trim 1.01).
   - **Next: burn v28** (Knock RPM Min. 1,600, warm-up idle duty up, warm-up enrichment down), then a cold warm-up log, then `meite_check check` and a warm-up idle log; base (map switch working, driven 2026-10-31, ~26 min street; run `meite_check check` to confirm the rest).
-  - The switch is the old **AC button on the dash**, wired to ground on Dig In 2: **button out = Primary (map 1, normal boost), pressed in = Secondary (map 2, spring-only)**. Leave it out for normal driving. Rollback: v24, then v16, v12.
+  - The switch is the old **AC button on the dash**, wired to ground on Dig In 2: **button out = Primary (map 1, normal boost), pressed in = Secondary (map 2, lower boost; not spring-only, see Next steps)**. Leave it out for normal driving. Rollback: v24, then v16, v12.
 
 ### File burns and oil-pressure protection
 
@@ -27,20 +27,20 @@ Start here in a new session, then read `CLAUDE.md` for the rules. Detail for eve
 ### Next steps
 
 - **Next driveway session (stationary, engine warm):**
-  - (1) burn v23 from the file, run `meite_check check` + `working`, short idle log: `EPS Oil Press Status` should read 5 without any UI fix (tests the duplicate-name theory);
-  - (2) **idle injection angle sweep**: fan off, steering straight, no loads, PC log running; edit only the 1,000 rpm cell of `Inj. Angle` live: 300 → 360 → 420 → 240 → 300°, 60 s each (judge after 15–20 s), note the clock time of each change.
+  - (1) *Done: oil protection stayed on through three file burns, 2026-10-25.* Original step: burn v23 from the file, run `meite_check check` + `working`, short idle log: `EPS Oil Press Status` should read 5 without any UI fix (tests the duplicate-name theory);
+  - (2) *Done 2026-10-25: 300° is best.* Original step: **idle injection angle sweep**: fan off, steering straight, no loads, PC log running; edit only the 1,000 rpm cell of `Inj. Angle` live: 300 → 360 → 420 → 240 → 300°, 60 s each (judge after 15–20 s), note the clock time of each change.
   - Compare idle rpm at fixed duty, rpm and AFR steadiness, lambda trim. Only if MEITE applies table edits live; if each step needs a burn, skip it (every burn risks oil protection).
   - (3) ~~Wastegate arm/rod and signal hose~~ OK (Chris, 2026-10-25).
   - (4) Optional BOV bench: inlet + reference together to ~15 psi.
-  - (5) **GPT override test, engine OFF, key on** (manual: GPTs "can overwrite an array of variables", but only the 2095–2098 trims are recommended; 1026/701 are firmware results, so test whether a GPT write sticks): GPT 2D 1 = Data, Tbl In = TPS, Output = `Inj. Angle Final` [1026], table 0% → 300, 100% → 400; GPT 2D 2 = Data, Tbl In = TPS, Output = `Knock CLT Scaling` [701] (that channel is the coolant-scaled knock threshold in counts, e.g. 800 cold, 400 warm, not a multiplier), table 0% → 400, 100% → 900.
+  - (5) *Done 2026-10-25: a GPT can replace the injection angle but not the knock threshold (see the GPT item under Calibration).* Original step: **GPT override test, engine OFF, key on** (manual: GPTs "can overwrite an array of variables", but only the 2095–2098 trims are recommended; 1026/701 are firmware results, so test whether a GPT write sticks): GPT 2D 1 = Data, Tbl In = TPS, Output = `Inj. Angle Final` [1026], table 0% → 300, 100% → 400; GPT 2D 2 = Data, Tbl In = TPS, Output = `Knock CLT Scaling` [701] (that channel is the coolant-scaled knock threshold in counts, e.g. 800 cold, 400 warm, not a multiplier), table 0% → 400, 100% → 900.
   - Set in the UI, burn, PC log 30 s while slowly pressing the pedal 0 → 100 → 0.
   - Read: `Inj. Angle Final` and `Knock Acc. Lvl.` follow TPS = the GPT replaces the value; stay put = firmware overwrites it; flicker = race, don't use.
   - **Then set both Out links back to Dummy (or burn v23 from the file) before starting the engine**: a pedal-driven knock threshold must never be driven.
   - Send the log; I'll check the GPT links in MEITE's working copy are back to Dummy [3000].
-- **Spring test (v20):**
+- **Spring test (v20):** *(how to run it now: see the corrected entry below)*
   - fresh fuel, closed road, 3rd gear, full throttle ~2,500 → ~5,500 rpm, two or three runs; record PC log + Comms Log (`meite_comms`) + Dragy (`tools/dragy.py`).
   - Read off the purple spring's opening point and spring-only plateau.
-  - On v19 afterwards: if at WOT `Boost Final Duty` reaches 0% while MAP is still above 160 kPa, swap back to the green spring; if MAP levels at ~160 with duty 0–40%, purple is fine. Then dial boost up in steps as knock allows.
+  - On the normal calibration afterwards (was v19; now the latest version): if at WOT `Boost Final Duty` reaches 0% while MAP is still above 160 kPa, swap back to the green spring; if MAP levels at ~160 with duty 0–40%, purple is fine. Then dial boost up in steps as knock allows.
 - **Spring test (corrected 2026-10-31):**
   - map 2 is **not** spring-only.
   - On the first drive the solenoid started each boost event at 23–34% duty on map 2 (the PID's I term carries over and only unwinds ~6%/s), so it's a lower-boost map, not a 0% map.
@@ -48,16 +48,16 @@ Start here in a new session, then read `CLAUDE.md` for the rules. Detail for eve
   - Next calibration idea: a dash light for map 2 via a GPT PWM on a spare LS output (needs a reachable pin).
   - **After every load** run `tools/meite_check.py check` with MEITE connected; `working` only if its file is newer than the load.
 - **Next calibration work:**
-  - (1) spring test and first fresh-fuel knock/boost logs on v19;
+  - (1) spring test and first fresh-fuel knock/boost logs (written for v19; now use the latest version);
   - (2) fill VE gaps with 20 s steady holds (5th/6th on flat roads and gentle hills, 3rd at 60–75 km/h);
   - (3) boost initial-duty table and PID once the spring is known;
   - (4) cold-idle CLT trim (closed loop hits −10% briefly), return-to-idle dip;
-  - (5) gear detection using Dragy speed vs VSS;
+  - (5) ~~gear detection using Dragy speed vs VSS~~ done, confirmed on the 2026-10-31 drive;
   - (6) dyno: det cans, boost VE and timing.
 
 ### Waiting on Chris
 
-- **Waiting on Chris:** oil-protection check in MEITE (above); Forge purple spring running pressure; boost leak test.
+- **Waiting on Chris:** burn v28 and log a cold warm-up; Forge purple spring running pressure; boost leak test.
 
 ### Boost and BOV
 
@@ -106,7 +106,7 @@ Start here in a new session, then read `CLAUDE.md` for the rules. Detail for eve
   - Reassembled by Chris on 2026-11-25 after the tests; no leaks; prime, then the FPR6's hiss as it relieves, then the fall.
   - **Leak-down baseline (reassembled, check valve in, engine off, comms log):** peak ~308 kPa, ~200–210 at +2 s, ~140 at +8 s, ~100–125 at +30 s, ~75–100 at +60 s, ~75 at +120 s; the fall slows a lot once well below the setting (~0.1 kPa/s at ~155 kPa long after a prime).
   - Compare any regulator change against this; a holding system stays > 250 kPa at +5 min.
-- **Fuel system:**
+- **Fuel system:** *(written before the 2026-11-25 FPR6 finding above, which replaces the pump-side diagnosis; a feed check valve did not help the leak-down)*
   - pump-side leak-down (in-tank hose/coupler or DW200 check valve) causes slow starts only; running fuel pressure holds 300 kPa above MAP at 43% injector duty.
   - In-tank repair dropped as too big a job (Chris, 2026-10-31); plan instead: an inline check valve after the filter (new filter, under the car near the tank, on factory-style Sanoh quick-connects and hoses, not AN; photo 2026-10-31) and upstream of the fuel pressure sensor, rated for fuel, ≥ 7 bar, flow well above 255 L/h.
   - Cures the slow starts; it does not recover flow if the leak is in the in-tank hose or coupler (forum.miata.net thread 793155: an owner traced the same symptom not to the pump's check valve but to a split plastic seal on the pump outlet, sealing against the hanger's cone), so do the bucket test (~0.7 L in 10 s at 300 kPa) before the dyno.
@@ -662,8 +662,8 @@ Logs: `logs/2026-07-18_1644_sd_onboard-no3.csv` (259 s, light street driving, ma
   - The turbo has a small 0.41 A/R housing and the vendor claims standard TD04 spool, so turbo size alone shouldn't cost 20–30 kPa at part throttle; its 11% larger wastegate port gives exhaust pressure more area to push the flap open against the light green spring (opens ~5 psi vs the vendor's 8 psi actuator).
   - Check rod preload against the closed flap (per Forge's instructions), opening pressure with a hand pump (aim ~8 psi), and that the flap seats and the arm moves freely.
   - Re-check spring-only boost (C2) after any change
-- [ ] **BOV:** port blanked for the 2026-10-18 drive; refitting 2026-10-20 (unit status to confirm). Bench-test (holds 10–15 psi on the inlet with the reference open; opens on vacuum), then reconnect. Don't drive long with it removed (surge on lift)
-- [ ] **Fuel pressure leak-down** (161 → 23 kPa in 195 s): after shutdown, watch fuel pressure in MEITE while pinching the return line (holds → regulator) or the feed between pump and rail (holds → pump check valve); neither → injector. Workaround: key on, wait for the pump to stop, crank straight away
+- [x] **BOV** refitted 2026-10-21, vented with a stiffer spring since 2026-10-26, venting well on the 2026-10-31 drive. Original item: port blanked for the 2026-10-18 drive; refitting 2026-10-20 (unit status to confirm). Bench-test (holds 10–15 psi on the inlet with the reference open; opens on vacuum), then reconnect. Don't drive long with it removed (surge on lift)
+- [ ] **Fuel pressure leak-down** (161 → 23 kPa in 195 s). **Cause found 2026-11-25: the FPR6 regulator bleeds to the return, probably by design (see Fuel system in the handover). The pump-side diagnosis below is superseded and kept for the record.** Still open: ask Turbosmart; the flow check (bucket test) before the dyno. Original item: after shutdown, watch fuel pressure in MEITE while pinching the return line (holds → regulator) or the feed between pump and rail (holds → pump check valve); neither → injector. Workaround: key on, wait for the pump to stop, crank straight away
   - **2026-10-17 evening, diagnosed (engine off, recorded live via `meite_comms`; ECU fuel sensor is on the feed line, the analog gauge on the FPR6):**
     - after the prime (307 kPa) pressure falls 307 → 200 kPa in ~2 s, 150 in ~4 s, ~55 at ~55 s.
     - Feed hose clamped hard at the rail: the FPR6 gauge (rail side) held while the ECU sensor (pump side of the clamp) kept falling at the baseline rate → rail, injectors and FPR6 are tight.
@@ -677,7 +677,7 @@ Logs: `logs/2026-07-18_1644_sd_onboard-no3.csv` (259 s, light street driving, ma
   - Engine-bay feed fittings (incl. the sensor's) and the fuel filter connections: checked, no obvious drips or wetness.
     - Still worth a look: the feed line under the car (prime 3–4 times in a row, then look for a damp patch or fuel smell; the leak is only a few mL per prime).
     - Most likely now in the tank: pump-to-hanger hose/clamps, then the DW200 check valve
-  - **Deferred (Chris, 2026-10-17): in-tank repair waits until the hardtop comes off.** Until then: key on twice before cold starts; and before any high-fuel-flow run (C2, dyno, sustained boost) do the bucket test below. Pass → boost OK before the tank job; low flow → tank job first
+  - **In-tank repair dropped (Chris, 2026-10-31).** Earlier note, 2026-10-17: deferred until the hardtop comes off. Until then: key on twice before cold starts; and before any high-fuel-flow run (C2, dyno, sustained boost) do the bucket test below. Pass → boost OK before the tank job; low flow → tank job first
   - Tank access is a big job (roll cage bolted over it), so first tell a holding-only leak from a flow leak from the engine bay: **bucket test** (return hose into a sealed can, pump on for exactly 10 s by bridging the relay or summed primes; DW200 nominal ~255 L/h at 40 psi ≈ 0.7 L/10 s at ~300 kPa and charging voltage, approximate).
     - Well under ~0.5 L → in-tank hose split or weak pump: open the tank before any boost.
     - About right → check valve only: fit an inline one-way valve in the feed outside the tank (near the filter or upstream of the sensor tee) to fix hold pressure and slow starts.
@@ -708,7 +708,8 @@ Logs: `logs/2026-07-18_1644_sd_onboard-no3.csv` (259 s, light street driving, ma
   - Denso smart coils limit their own saturation, so over-dwell is protected; under-dwell gives a weaker spark, which shows up first as misfire at high cylinder pressure (boost).
   - The one table found online for "common Denso coils" (part number cut off) runs ~2.2 ms at 15 V, i.e. a little more than ours: so ours looks on the short side but plausible.
   - Next: read the coil part number (on the body), find its datasheet dwell; watch for misfire signs (AFR spikes lean, rpm stumble) on the first boost runs; feel coil temperature after a drive.
-  - Raise dwell only with evidence (or the datasheet) cold engine, all plugs out, WOT, fuel off, coils unplugged, ~5–6 strokes each):** cyl 1 198–200, cyl 2 204, cyl 3 195, cyl 4 210 psi. Spread ~7% (inside 10%), no low cylinder, incl. the knocking 2/3. Plugs (BKR7E) even light brown on all four, no specks or metal. **No sign of ring or land damage**; leak-down not needed unless something changes. Baseline: repeat the same cold test (same gauge, same crank time) after the dyno or a season of boost
+  - Raise dwell only with evidence (or the datasheet).
+- [x] **Compression test (2026-10-18, cold engine, all plugs out, WOT, fuel off, coils unplugged, ~5–6 strokes each):** cyl 1 198–200, cyl 2 204, cyl 3 195, cyl 4 210 psi. Spread ~7% (inside 10%), no low cylinder, incl. the knocking 2/3. Plugs (BKR7E) even light brown on all four, no specks or metal. **No sign of ring or land damage**; leak-down not needed unless something changes. Baseline: repeat the same cold test (same gauge, same crank time) after the dyno or a season of boost
 - [ ] Leak-down: only if breathing worsens or a repeat compression test shows a cylinder dropping (air at the filler = rings)
 - [ ] **Knock noise on cyl 3:**
   - look for a loose heat shield or exhaust contact near the knock sensor, and injector / valvetrain tick.
@@ -732,10 +733,10 @@ Logs: `logs/2026-07-18_1644_sd_onboard-no3.csv` (259 s, light street driving, ma
 
 ### Driving and logging
 
-- [ ] Burn v16; log every drive (all channels, 10 Hz, per-cylinder knock on).
+- [ ] Log every drive (item written for v16) (all channels, 10 Hz, per-cylinder knock on).
   - Check: cruise trim at 24–53 kPa × 1,500–3,400 rpm within ±5% and rarely at the ±10% limit (if it sits at the limit, VE is still off there: refit, don't raise authority); warm idle ~1,000 rpm; engine-off oil ~0.
   - Include several lifts to idle from 2,500–3,500 rpm
-- [ ] Run the old fuel down off boost, then fresh 98 (note the date). No boost runs before then
+- [x] Run the old fuel down off boost, then fresh 98 (note the date). No boost runs before then. Done: tank siphoned 2026-10-19, fresh 98 from 2026-10-20/21
 - [ ] Fill VE data gaps (`docs/ve_coverage.png`, `tools/vetools.py coverage`; aim ≥20 s steady per cell): 3,400–4,300 rpm at any load (e.g. 3rd at ~60–75 km/h); 64–100 kPa at 1,850–3,400 rpm (steady moderate throttle, hills in 4th/5th); 1,250–1,550 rpm at 43–53 kPa. Don't lug: keep under ~60 kPa below 1,500 rpm
   - 2026-10-18 drive (v16, higher gears tried): **v14's light-load VE is confirmed** on its first real drive: median fuel need 0.96–1.05 in every cell with data (24–53 kPa × 800–2,800 rpm), i.e. within ±5%, no refit needed there.
     - Still too little steady data for the gaps: 1,250–1,850 rpm × 43–75 kPa got 1–8 s per cell, 64–100 kPa × 1,850–3,400 rpm 1–5 s, nothing at 3,400–4,300 rpm.
@@ -746,7 +747,7 @@ Logs: `logs/2026-07-18_1644_sd_onboard-no3.csv` (259 s, light street driving, ma
 ### Calibration
 
 - [x] **Oil pressure protection not armed in the ECU** (2026-10-17): set in MEITE while connected, burned, power-cycled; sticks, Oil Temp. Enabled stays No, `EPS Oil Press Status` = 1
-- [ ] After the next file burn (v17), run `meite_check.py check` connected: if Oil Pressure Enabled has dropped back to No, file burns lose the second "Enabled" (report to Motorsport Electronics, and re-set it in the UI after every burn until fixed)
+- [x] Done: v20 dropped it again, and the v21/v22 workaround held through three file burns (2026-10-25). Reporting it to Motorsport Electronics is still worthwhile. Original item: after the next file burn (v17), run `meite_check.py check` connected: if Oil Pressure Enabled has dropped back to No, file burns lose the second "Enabled" (report to Motorsport Electronics, and re-set it in the UI after every burn until fixed)
 - [ ] First drive with oil protection armed: confirm no false trips (limit 60 kPa at 1,000 rpm rising to 200 at 4,000+; 300 ms; 2,000 rpm limit). Cold idle and hot idle oil should stay well above it (hot idle p5 143 kPa)
 - [ ] Knock: v8/v11 pulled timing at 2,000–4,000 rpm × 83–111 kPa. Re-check on fresh fuel; the 83 kPa row (24.25–26.75° at 2,500–3,000) still feeds 90–97 kPa. Separate real knock from cyl 3 noise before pulling more (dyno with det cans)
 - [ ] Knock control: gentler retard (smaller step or rotations per step) once timing is safer; it goes to −8° on a single marginal event
@@ -786,7 +787,7 @@ Logs: `logs/2026-07-18_1644_sd_onboard-no3.csv` (259 s, light street driving, ma
   - EPS: Oil still has two params named `Enabled` (burn bug may persist).
   - The Comms Log frame map will likely need rebuilding. The .mefw stays out of the repo.
   - Install guide (NB 1999–2000, for the VSS pin): motorsport-electronics.co.uk/wp-content/uploads/2023/09/ME221_ME442-MX59900-Install-Guide.pdf
-- [ ] Gear detection reads one gear low from 3rd up: Magic Mult 0.08 → 0.068 in v23/v24; confirm in the first log. The 185 kPa 1st/2nd boost limit currently applies in 3rd too
+- [x] Gear detection read one gear low from 3rd up: Magic Mult 0.08 → 0.068 in v23/v24; confirmed 1st–5th on the 2026-10-31 drive (6th not used). Before the fix, the 185 kPa 1st/2nd boost limit applied in 3rd too
 - [ ] Over-boost cut is a temporary 190 kPa (v9), equal to the peak target; reset after the duty tables are done. PWM max duty 80% until C3 shows what duty gives the peak target
 - [ ] Extend the top VE row 205 → ~230 kPa before any targets above ~200 kPa
 - [ ] Idle voltage test for low-voltage dead times (needs voltage to actually drop)
