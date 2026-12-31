@@ -188,6 +188,34 @@ Target: about 260–290 crank hp daily on 98 RON, inside stock-piston limits. Th
 - NGK BKR7E plugs (heat range 7, two steps colder than stock), gap ~0.7 mm (0.028") recommended for boost (forum consensus; 0.6 mm if misfire on boost).
 - Plugs read 2026-10-18: even light brown on all four, no specks or metal flecks
 
+#### ECU inputs and aux connector
+
+From Motorsport Electronics' ME221/ME442 MX5 99-00 install guide, Appendices A–C (read 2026-12-31). Not yet checked against the connector in the car.
+
+Aux connector: 20-pin Molex 39-01-2205, Mini-Fit Jr pins.
+
+| Pin | Function | Pin | Function |
+| --- | --- | --- | --- |
+| 1–4 | Injector 5–8 | 14–16 | Analogue 5–7 (0–5 V) |
+| 5, 6 | Coil 3, 4 (50 mA) | 17, 18 | CAN 1 low, high |
+| 7–9 | LS1–LS3 (2 A, PWM) | 19 | 5 V reference (100 mA max) |
+| 10 | EGT K-type signal | 20 | EGT / sensor ground |
+| 11, 12, 13 | Dig In 1, 2, 3 (1 kΩ pull-up to 5 V) | | |
+
+Digital inputs, with their v28 assignment:
+
+| Input | Pin | v28 |
+| --- | --- | --- |
+| Dig In 1 | aux 11 | Idle Extra Load Switch (power steering) |
+| Dig In 2 | aux 12 | Map Sel. Switch (AC button) |
+| Dig In 3 | aux 13 | N/C: free (the guide's table calls it "Digital Input 2", but its drawing says DIG_IN3) |
+| Dig In 4 | factory 2D | VSS Input |
+| Dig In 5 | factory 1P (AC switch) | N/C, but not a general spare |
+| Dig In 6 | factory 3I | Clutch Switch |
+
+- Other factory AC pins: clutch relay 1S (LS14), blower relay 1I (LS16).
+- The guide says some cars only trigger AC on blower speed 1, or not at all; its fix on baseboards before R1.5 is to cut the 1P wire and run it to a spare aux digital input. The AC button working on Dig In 2 may mean that was done here (not confirmed).
+
 ### Maintenance log
 
 | Date | Item | Detail |
@@ -724,6 +752,16 @@ Logs: `logs/2026-07-18_1644_sd_onboard-no3.csv` (259 s, light street driving, ma
   - Next: mark the contact points (tape and marker) and look for fasteners along the piece.
   - Trim it only if it is non-structural; otherwise use the slack in the hardtop and bar mounting holes, then ask Brown Davis about factory hardtop clearance.
   - Don't slot, grind, bend or shim the bar or its feet.
+- [ ] **AC button and blower** (2026-12-31): the factory AC button is thought to get its ground through the blower switch (not checked against an NB1 wiring diagram). If that path is still in use, map 2 only works with the blower on, and switching the blower off returns to map 1 (normal boost).
+  - Check, key on, engine off: button in, blower off, then every blower speed; `Sel. Map Boost` should stay at 2 throughout.
+  - Until checked, confirm `Sel. Map Boost` reads 2 before relying on map 2.
+- [ ] **Later: move the map switch off the AC button** (Chris, 2026-12-31), to free it in case AC is refitted. Waits for a two-switch panel, a project of its own; nothing to change until then.
+  - Look at the aux connector first: is pin 13 empty, and what is wired to 11 and 12?
+  - Wire a latching switch from aux 13 (Dig In 3) to aux 20 (sensor ground), with nothing from the heater controls in between. If illuminated, use a two-pole switch so the lamp's 12 V stays off the ECU input.
+  - New calibration version once wired: Dig In 3 `N/C` → `Map Sel. Switch`, Dig In 2 `Map Sel. Switch` → `N/C`. Same sense as now: open = map 1, grounded = map 2, so a broken wire gives normal boost.
+  - Confirm with the engine off: `Sel. Map Boost` follows the new switch and ignores the AC button.
+  - If AC is refitted: Dig In 2 → `AC Switch` and set up `AC Ctrl. Settings`; keep the blower interlock, refrigerant pressure switch and evaporator thermostat able to stop the compressor.
+  - Second panel switch: no use decided, and no free aux digital input for it.
 - [ ] Optional hardware: pre-turbo (exhaust) pressure and temperature sensors on spare analog inputs; EGT.
   - Assessment 2026-10-19: an EGT probe (K-type, pre-turbo in the manifold collector; the ME442 has EGT settings and `EPS: EGT` protection) is mid-priority.
   - Useful for sustained boost (track, long hills): catches lean or heavily retarded running (EGT climbs when knock control pulls timing) and protects the turbine.
