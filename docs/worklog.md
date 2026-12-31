@@ -213,8 +213,23 @@ Digital inputs, with their v28 assignment:
 | Dig In 5 | factory 1P (AC switch) | N/C, but not a general spare |
 | Dig In 6 | factory 3I | Clutch Switch |
 
-- Other factory AC pins: clutch relay 1S (LS14), blower relay 1I (LS16).
+- Other factory AC pins: clutch relay 1S (LS14), condenser fan relay 1I (LS16; ME's guide calls it "AC Blower Relay").
 - The guide says some cars only trigger AC on blower speed 1, or not at all; its fix on baseboards before R1.5 is to cut the 1P wire and run it to a spare aux digital input. Here the AC button is on Dig In 2 with its own ground, not through the blower switch (Chris, 2026-12-31).
+
+#### Factory AC wiring (not in use)
+
+From a 2000 US-market wiring diagram (Mitchell, "Manual A/C Circuit"), read 2026-12-31 from a low-resolution scan. Check colours and continuity on the car; an RHD car may differ.
+
+Request path, switching to ground: blower switch → AC button → AC amplifier → pressure switch → ECU 1P.
+
+| Part | Wires |
+| --- | --- |
+| AC button | BLU/YEL to blower switch (ground), BLK/BLU to amplifier B, PNK 12 V for the light |
+| AC amplifier (behind dash) | A RED/WHT to pressure switch, B BLK/BLU from button, C PNK 12 V, plus two wires to the evaporator temperature sensor |
+| Refrigerant pressure switch | RED/WHT from amplifier, LT GRN/BLK to ECU 1P |
+| AC relay | BLU/YEL 12 V (FAN fuse 30 A), PNK coil 12 V (A/C fuse 10 A), BLU/BLK coil to ECU 1S, BLK/RED out to compressor |
+| Compressor | One feed: BLK/RED → thermal protector → clutch coil, grounded through the body |
+| Condenser fan relay | BLU/YEL 12 V, BLK/WHT coil 12 V (ENGINE fuse 15 A), BLU/WHT coil to ECU 1I, LT GRN/BLK out to fan |
 
 ### Maintenance log
 
@@ -758,7 +773,7 @@ Logs: `logs/2026-07-18_1644_sd_onboard-no3.csv` (259 s, light street driving, ma
   - Wire a latching switch from aux 13 (Dig In 3) to aux 20 (sensor ground), with nothing from the heater controls in between. If illuminated, use a two-pole switch so the lamp's 12 V stays off the ECU input.
   - New calibration version once wired: Dig In 3 `N/C` → `Map Sel. Switch`, Dig In 2 `Map Sel. Switch` → `N/C`. Same sense as now: open = map 1, grounded = map 2, so a broken wire gives normal boost.
   - Confirm with the engine off: `Sel. Map Boost` follows the new switch and ignores the AC button.
-  - If AC is refitted: Dig In 2 → `AC Switch` and set up `AC Ctrl. Settings`; restore the blower interlock first (the button now has its own ground, so it would request AC with the blower off), and check the refrigerant pressure switch and evaporator thermostat can still stop the compressor.
+  - If AC is refitted: put the button back on its factory wiring and use Dig In 5 (1P) as `AC Switch`, not Dig In 2, so the blower, evaporator sensor and pressure switch can all stop the compressor (see Factory AC wiring). Then set up `AC Ctrl. Settings`.
   - Second panel switch: no use decided, and no free aux digital input for it.
 - [ ] Optional hardware: pre-turbo (exhaust) pressure and temperature sensors on spare analog inputs; EGT.
   - Assessment 2026-10-19: an EGT probe (K-type, pre-turbo in the manifold collector; the ME442 has EGT settings and `EPS: EGT` protection) is mid-priority.
