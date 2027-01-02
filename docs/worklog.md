@@ -1,6 +1,6 @@
 # MX-5 NB turbo tune — worklog
 
-Last updated 2026-12-29.
+Last updated 2027-01-02.
 
 ## Where things stand (handover)
 
@@ -11,7 +11,7 @@ Start here in a new session, then read `CLAUDE.md` for the rules. Detail for eve
 - **In the car:**
   - **v25 + live idle edits (2026-11-23: warm Idle OL Duty 28%, add-only spark scatter; Exit Idle Duty back at 25; saved by Chris as a desktop .mecal)**.
   - **v27 burned 2026-11-25** (hot idle on target: 1,209 rpm, AFR 14.70, trim 1.01).
-  - **Next: burn v28** (Knock RPM Min. 1,600, warm-up idle duty up, warm-up enrichment down), then a cold warm-up log, then `meite_check check` and a warm-up idle log; base (map switch working, driven 2026-10-31, ~26 min street; run `meite_check check` to confirm the rest).
+  - **Next: burn v29** (v28 plus CAN at 500 kbps; v28 = Knock RPM Min. 1,600, warm-up idle duty up, warm-up enrichment down). Set the MFD15 to 500 kbps at the same time and power-cycle the ECU, or the display goes blank, then a cold warm-up log, then `meite_check check` and a warm-up idle log; base (map switch working, driven 2026-10-31, ~26 min street; run `meite_check check` to confirm the rest).
   - The switch is the old **AC button on the dash**, wired to ground on Dig In 2: **button out = Primary (map 1, normal boost), pressed in = Secondary (map 2, lower boost; not spring-only, see Next steps)**. Leave it out for normal driving. Rollback: v24, then v16, v12.
 
 ### File burns and oil-pressure protection
@@ -57,7 +57,7 @@ Start here in a new session, then read `CLAUDE.md` for the rules. Detail for eve
 
 ### Waiting on Chris
 
-- **Waiting on Chris:** burn v28 and log a cold warm-up; Forge purple spring running pressure; boost leak test.
+- **Waiting on Chris:** burn v29 (includes v28), set the MFD15 to 500 kbps, and log a cold warm-up; Forge purple spring running pressure; boost leak test.
 
 ### Boost and BOV
 
@@ -301,6 +301,7 @@ Versions are git tags; from v10 each version is also its own file `calibrations/
 
 | Tag | Area | Setting | Before | After | Why |
 | --- | --- | --- | --- | --- | --- |
+| v29 | CAN | CAN Settings: Bitrate Selection (built on v28) | 1Mbps | 500kbps | For the CANchecked MFD15 (in the old oil pressure gauge position) and a planned MFD18 on the same bus. More tolerant of noise and branch length, with ample capacity for the ME1_3 stream; Digitune also recommends 500 kbps for ME ECUs. Needs an ECU power cycle, and every display set to 500 kbps. Confirm: MFD15 shows live data, no freezes or dropouts when revved |
 | v28 | Knock | Knock Settings: RPM Min. (built on v27) | 1,200 | 1,600 | v27's hot idle (~1,150–1,220) kept crossing 1,200, switching knock control on at idle. 2026-11-25: a single cyl 3 noise spike (832 vs ~250–300, threshold 400) at 1,219 rpm / 30 kPa / 18.7° gave −8° in one step; idle then fell below 1,200, knock control switched off and the retard froze (recovery only runs while active): idle ~1,070 rpm at ~11°, back in the rattle band. Below 1,600 there's no boost and low load, so nothing to protect; the risk zone is 2,500–3,600 rpm on boost. Already set live by Chris for the rest of that session |
 | v28 | Idle | Idle OL Duty, 30/40/50/60/70 °C cells | 31.7, 30.8, 28, 28, 28 | 32.5, 32.0, 29.5, 29.0, 28.5 | Warm-up idle sagged to ~1,072–1,082 rpm at 40–60 °C (target 1,150), back in the rattle band and onto VE cells that blend in the 1,250 rpm column (~6% rich there). ~60 rpm per 1% duty. 75 °C up stays 28 (hot idle 1,209 rpm fan off). 30 °C raised to keep the curve monotonic. Confirm: warm-up idle 1,150–1,250 throughout |
 | v28 | Fuel | Inj. CLT Trim, 30–80 °C | 1.12, 1.08, 1.05, 1.03, 1.02, 1.01 | 1.07, 1.03, 1.01, 1.00, 1.00, 1.00 | 2026-11-25 warm-up: closed loop at its −10% limit and still 3–5% rich from 30 to ~70 °C (fuel needed vs given −11 to −14%; −8% at 70–80, −4% at 80–85; hot ±0). Cut about half of that here, since part of it goes away with the duty change; ≤20 °C (cold starts) unchanged. Confirm on the next cold warm-up: trim off the −10% limit, near 0.95–1.00 |
