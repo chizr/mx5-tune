@@ -202,6 +202,8 @@ Aux connector: 20-pin Molex 39-01-2205, Mini-Fit Jr pins.
 | 10 | EGT K-type signal | 20 | EGT / sensor ground |
 | 11, 12, 13 | Dig In 1, 2, 3 (1 kΩ pull-up to 5 V) | | |
 
+The three aux analogue inputs look fully used: Analogue 5 oil pressure, Analogue 6 oil temperature, Analogue 7 probably fuel pressure (inferred: the only one left; trace the wire to confirm).
+
 Digital inputs, with their v28 assignment:
 
 | Input | Pin | v28 |
@@ -776,7 +778,36 @@ Logs: `logs/2026-07-18_1644_sd_onboard-no3.csv` (259 s, light street driving, ma
   - Confirm with the engine off: `Sel. Map Boost` follows the new switch and ignores the AC button.
   - If AC is refitted: put the button back on its factory wiring and use Dig In 5 (1P) as `AC Switch`, not Dig In 2, so the blower, evaporator sensor and pressure switch can all stop the compressor (see Factory AC wiring). Then set up `AC Ctrl. Settings`.
   - Second panel switch: no use decided, and no free aux digital input for it.
-- [ ] Optional hardware: pre-turbo (exhaust) pressure and temperature sensors on spare analog inputs; EGT.
+- [ ] **Planned: drive-by-wire conversion** (researched 2027-01-02; nothing bought or fitted). Wanted for deleting the cable, pedal response and idle control; no power gain. Do it after the v29 logs, spring test and boost baseline, so airflow and idle don't change in the middle of them.
+  - **Plan:** DigiTune DBW Throttle Driver (£105, 10 A max) in pedal mode, NC pedal (on hand), new Bosch 60 mm throttle body. The NC throttle body on hand is the fallback.
+  - **Why not the ME442's own DBW:** it needs 2 pedal + 2 throttle signals; the TPS wire covers one and the three aux analogue inputs are taken by the oil and fuel sensors, which stay. The H-bridge is listed for the wire-in ME442, but only on "some models" of the plug-in, and ME's guide shows no H-bridge pins on the aux connector.
+  - **Limits of pedal mode:** the ECU can add idle air but can't close the throttle (no traction, torque or over-boost throttle cut, no blips), and no cruise control. The ECU's fuel/spark protections work as now.
+  - Wiring (DigiTune manual rev 2, December 2026):
+
+    | DigiTune pin | Connects to |
+    | --- | --- |
+    | 1, 11 | Throttle motor + / − (calibration says if they need swapping) |
+    | 13, 14, 15, 16 | Throttle 5 V, sensor 1, sensor 2, sensor ground |
+    | 17, 18, 19, 20 | Pedal 5 V, sensor 1, sensor 2, sensor ground |
+    | 19 (shared) | Also the ECU's existing TPS wire, so TPS reads 0% at idle even with the plate held open |
+    | 9 | ECU idle valve output (LS 9) only; insulate the old valve's 12 V feed |
+    | 12, 2 | Ignition-switched 12 V, fused 7.5 A or higher; chassis ground |
+    | 3, 4 | CAN high, low: optional, for logging (ECU aux 18, 17; 500 kbps from v29, shared with the MFD15; DigiTune termination on only if it is at the end of the bus) |
+
+  - **Idle:** idle duty on pin 9 adds up to 10% throttle; the old idle valve goes. Config file `DigiTune_DBW_Pedal_Low_Side_Idle.conf` (assumes LS 9 is low-side; if idle falls when the ECU asks for more air, it's the wrong file).
+  - **Calibration (new version when fitted):** TPS calibration, `Idle OL Duty`, `PWM Min/Max Duty` (17/40 now), `Exit Idle Duty`, fan and power steering adders. Rough estimate only: warm idle near 4–5% throttle = 40–50% duty, above today's 40% max, so raise the max before the first start. `DBW Settings` Mode stays Off.
+  - **Parts to settle:**
+    - Bosch `0 280 750 151` (60 mm; 60 × 60 mm bolt pattern per Chatham CNC's listing) with plug and terminals, from a reputable dealer.
+    - Adapter: DigiTune (£40, listed for a "60mm VAG" body) or Chatham CNC (lists the `151` on 1994–2005 1.8 manifolds). Alternative for the NC body: SPS (€180).
+    - NC pedal mount: SPS sells one (€80); right-hand-drive fit not confirmed.
+  - **Open questions:**
+    - DigiTune: is 488 Hz OK on pin 9; what happens if the idle signal is lost; has an NC pedal been used; does their adapter take the `151` and fit a 1999–2000 manifold; gaskets and bolts; used on boost?
+    - Bosch motor current (must be under 10 A) and pinout, from the data sheet.
+    - NC pedal pinout, from an NC workshop manual; meter both signals through full travel.
+  - **Adapter:** 3D print for fit checks only (plate swing, motor and plug clearance, charge pipe and BOV, old idle air port, coolant hoses). Run the engine only on a metal one, after a leak test.
+  - **Safety:** DigiTune firmware 1.2.0 or later; locking pedal plug with supported wiring (the unit can't detect the whole plug coming off and the throttle may hold its position). A fault turns the motor off and the throttle springs to slightly open; the pedal stays dead until the ignition is cycled. Do every check in section 10 of the manual with the engine off first.
+  - Alternatives looked at: SPTRONICS (closest rival), RM Racing (rpm-based throttle map), LDperformance, DBWX2. Their manuals haven't been read.
+- [ ] Optional hardware: pre-turbo (exhaust) pressure and temperature sensors; EGT. The aux analogue inputs look full (see ECU inputs and aux connector), so a pressure sensor needs an input found first.
   - Assessment 2026-10-19: an EGT probe (K-type, pre-turbo in the manifold collector; the ME442 has EGT settings and `EPS: EGT` protection) is mid-priority.
   - Useful for sustained boost (track, long hills): catches lean or heavily retarded running (EGT climbs when knock control pulls timing) and protects the turbine.
   - It does not detect knock, responds in ~1–2 s, and short road pulls never reach steady EGT.
