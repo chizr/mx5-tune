@@ -796,6 +796,7 @@ Logs: `logs/2026-07-18_1644_sd_onboard-no3.csv` (259 s, light street driving, ma
 
   - **Idle:** idle duty on pin 9 adds up to 10% throttle; the old idle valve goes. Config file `DigiTune_DBW_Pedal_Low_Side_Idle.conf` (assumes LS 9 is low-side; if idle falls when the ECU asks for more air, it's the wrong file).
   - **Calibration (new version when fitted):** TPS calibration, `Idle OL Duty`, `PWM Min/Max Duty` (17/40 now), `Exit Idle Duty`, fan and power steering adders. Rough estimate only: warm idle near 4–5% throttle = 40–50% duty, above today's 40% max, so raise the max before the first start. `DBW Settings` Mode stays Off.
+  - **Throttle size decided: 60 mm, not 68** (Chris, 2027-01-02). The 68 would save only ~1 kPa at full power (rough estimate at ~250 hp, 185 kPa), which boost control can make up, and passes ~28% more air per 1% of throttle, so idle and light throttle would be coarser. Measure the manifold opening before choosing the adapter.
   - **Parts to settle:**
     - Bosch `0 280 750 151` (60 mm; 60 × 60 mm bolt pattern per Chatham CNC's listing) with plug and terminals, from a reputable dealer.
     - Adapter: DigiTune (£40, listed for a "60mm VAG" body) or Chatham CNC (lists the `151` on 1994–2005 1.8 manifolds). Alternative for the NC body: SPS (€180).
@@ -805,7 +806,7 @@ Logs: `logs/2026-07-18_1644_sd_onboard-no3.csv` (259 s, light street driving, ma
     - DigiTune: is 488 Hz OK on pin 9; what happens if the idle signal is lost; has an NC pedal been used; does their adapter take the `151` and fit a 1999–2000 manifold; gaskets and bolts; used on boost?
     - Bosch motor current (must be under 10 A) and pinout, from the data sheet.
     - NC pedal pinout, from an NC workshop manual; meter both signals through full travel.
-  - **Adapter:** 3D print for fit checks only (plate swing, motor and plug clearance, charge pipe and BOV, old idle air port, coolant hoses). Run the engine only on a metal one, after a leak test.
+  - **Adapter:** 3D print (ABS is fine) for fit checks and engine-off DigiTune setup only, never with the engine running: heat creep, fuel vapour and boost (plate swing, motor and plug clearance, charge pipe and BOV, old idle air port, coolant hoses). Run the engine only on a metal one, after a leak test.
   - **Safety:** DigiTune firmware 1.2.0 or later; locking pedal plug with supported wiring (the unit can't detect the whole plug coming off and the throttle may hold its position). A fault turns the motor off and the throttle springs to slightly open; the pedal stays dead until the ignition is cycled. Do every check in section 10 of the manual with the engine off first.
   - Alternatives looked at: SPTRONICS (closest rival), RM Racing (rpm-based throttle map), LDperformance, DBWX2. Their manuals haven't been read.
 - [ ] Optional hardware: pre-turbo (exhaust) pressure and temperature sensors; EGT. The aux analogue inputs look full (see ECU inputs and aux connector), so a pressure sensor needs an input found first.
