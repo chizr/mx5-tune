@@ -778,8 +778,8 @@ Logs: `logs/2026-07-18_1644_sd_onboard-no3.csv` (259 s, light street driving, ma
   - Confirm with the engine off: `Sel. Map Boost` follows the new switch and ignores the AC button.
   - If AC is refitted: put the button back on its factory wiring and use Dig In 5 (1P) as `AC Switch`, not Dig In 2, so the blower, evaporator sensor and pressure switch can all stop the compressor (see Factory AC wiring). Then set up `AC Ctrl. Settings`.
   - Second panel switch: no use decided, and no free aux digital input for it.
-- [ ] **Planned: drive-by-wire conversion** (researched 2027-01-02; nothing bought or fitted). Wanted for deleting the cable, pedal response and idle control; no power gain. Do it after the v29 logs, spring test and boost baseline, so airflow and idle don't change in the middle of them.
-  - **Plan:** DigiTune DBW Throttle Driver (£105, 10 A max) in pedal mode, NC pedal (on hand), new Bosch 60 mm throttle body. The NC throttle body on hand is the fallback.
+- [ ] **Planned: drive-by-wire conversion** (researched 2027-01-02; nothing fitted). Wanted for deleting the cable, pedal response and idle control; no power gain. Do it after the v29 logs, spring test and boost baseline, so airflow and idle don't change in the middle of them.
+  - **Plan:** DigiTune DBW Throttle Driver (£105, 10 A max) in pedal mode, NC pedal and G19 pedal adapter (both on hand), new Bosch 60 mm throttle body. The NC throttle body on hand is the fallback.
   - **Why not the ME442's own DBW:** it needs 2 pedal + 2 throttle signals; the TPS wire covers one and the three aux analogue inputs are taken by the oil and fuel sensors, which stay. The H-bridge is listed for the wire-in ME442, but only on "some models" of the plug-in, and ME's guide shows no H-bridge pins on the aux connector.
   - **Limits of pedal mode:** the ECU can add idle air but can't close the throttle (no traction, torque or over-boost throttle cut, no blips), and no cruise control. The ECU's fuel/spark protections work as now.
   - Wiring (DigiTune manual rev 2, December 2026):
@@ -799,7 +799,8 @@ Logs: `logs/2026-07-18_1644_sd_onboard-no3.csv` (259 s, light street driving, ma
   - **Parts to settle:**
     - Bosch `0 280 750 151` (60 mm; 60 × 60 mm bolt pattern per Chatham CNC's listing) with plug and terminals, from a reputable dealer.
     - Adapter: DigiTune (£40, listed for a "60mm VAG" body) or Chatham CNC (lists the `151` on 1994–2005 1.8 manifolds). Alternative for the NC body: SPS (€180).
-    - NC pedal mount: SPS sells one (€80); right-hand-drive fit not confirmed.
+    - [x] NC pedal mount: G19 Engineering pedal adapter, on hand (Chris, 2027-01-02). Listed for right-hand-drive NA/NB with an NC pedal.
+    - NC pedal plug: G19 also lists a 6-way plug for the NC pedal or throttle body, if the pedal came without one.
   - **Open questions:**
     - DigiTune: is 488 Hz OK on pin 9; what happens if the idle signal is lost; has an NC pedal been used; does their adapter take the `151` and fit a 1999–2000 manifold; gaskets and bolts; used on boost?
     - Bosch motor current (must be under 10 A) and pinout, from the data sheet.
